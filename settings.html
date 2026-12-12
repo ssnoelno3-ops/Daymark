@@ -1,11 +1,424 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f5f0"><title>Daymark · Settings</title><style>
-:root{--bg:#f5f5f0;--paper:#fff;--ink:#20251f;--muted:#858b80;--line:#e7e8e0;--green:#526c50;--soft:#e9efe5;--shadow:0 12px 38px #20251f0b}[data-theme=dark]{--bg:#151916;--paper:#202722;--ink:#eef2ec;--muted:#a3ada2;--line:#39443b;--green:#a5c69a;--soft:#2d3a30;--shadow:0 12px 38px #0004}[data-theme=light]{--bg:#fafafa;--paper:#fff;--ink:#242424;--muted:#777;--line:#e8e8e8;--green:#426b52;--soft:#eaf2ec}[data-theme=custom]{--green:var(--custom-accent,#526c50);--soft:color-mix(in srgb,var(--green) 13%,var(--paper))}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.brand{font-weight:800;font-size:20px;letter-spacing:-.8px;display:flex;gap:10px;align-items:center}.mark{background:var(--green);color:white;width:32px;height:32px;border-radius:10px;display:grid;place-items:center}.btn{border:0;border-radius:9px;padding:11px 15px;background:var(--green);color:white;font-weight:650;cursor:pointer;font:inherit}.btn.secondary{background:var(--paper);color:var(--ink);border:1px solid var(--line)}.btn.small{padding:8px 11px;font-size:13px}.eyebrow{font-size:10px;letter-spacing:1.8px;color:var(--muted);font-weight:750}.hidden{display:none!important}.muted{color:var(--muted)}.modalback{position:fixed;inset:0;background:#0007;display:grid;place-items:center;padding:18px;z-index:10}.modal{width:min(480px,100%);max-height:85vh;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 24px 80px #0003}.modal h2{margin:0 0 5px}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}.iconbtn{border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:8px;padding:7px 9px;cursor:pointer}.settingspage{max-width:760px;margin:0 auto;padding:28px 24px 70px}.settingshead{display:flex;align-items:center;justify-content:space-between;margin-bottom:38px}.settingscard{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;gap:18px}.settingscard h2{font-size:16px;margin:0 0 4px}.settingscard p{font-size:13px;color:var(--muted);margin:0}.settingspage h1{font-size:clamp(32px,5vw,44px);letter-spacing:-2px;margin:8px 0 28px}.settingspage .brand{margin-bottom:0}.settingsmeta{font-size:12px;color:var(--muted);margin-top:22px}.themegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}.themechoice{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:13px;text-align:left;cursor:pointer}.themechoice.active{border:2px solid var(--green);padding:12px}.swatch{display:flex;gap:4px;margin-top:9px}.swatch i{width:18px;height:18px;border-radius:50%;background:var(--sw)}.themegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}.themechoice{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:13px;text-align:left;cursor:pointer}.themechoice.active{border:2px solid var(--green);padding:12px}.swatch{display:flex;gap:4px;margin-top:9px}.swatch i{width:18px;height:18px;border-radius:50%;background:var(--sw)}@media(max-width:650px){.settingspage{padding:20px 16px 50px}.settingshead{margin-bottom:32px}.settingscard{align-items:flex-start;flex-direction:column}}</style></head><body>
-<div class="settingspage"><header class="settingshead"><div class="brand"><span class="mark">✓</span> daymark</div><button class="btn secondary small" id="backToHabits">← Back to habits</button></header><div class="eyebrow">YOUR SPACE</div><h1>Settings</h1><section class="settingscard"><div><h2>Appearance</h2><p>Personalize how Daymark looks. Your choice syncs to your account.</p></div><button class="btn" id="openThemes">Themes</button></section><div class="settingsmeta" id="settingsAccount"></div></div><div id="modalRoot"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-const SUPABASE_URL='https://alhteovzvldubuahpgok.supabase.co',SUPABASE_KEY='sb_publishable_fRfxY7iNJnFz0R1Zo3qzCg__Px7JvEA';const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'daymark-auth-v1'}});const $=id=>document.getElementById(id);let user=null,profile=null;
-function applyTheme(){const t=profile?.theme||'default';document.documentElement.dataset.theme=t==='default'?'':t;document.documentElement.style.setProperty('--custom-accent',profile?.custom_accent||'#526c50');}
-function modal(title,sub,body){$('modalRoot').innerHTML='<div class="modalback" id="back"><div class="modal"><div class="panelhead"><div><h2>'+title+'</h2><div class="muted" style="font-size:13px">'+sub+'</div></div><button class="iconbtn" id="close">×</button></div>'+body+'</div></div>';$('modalRoot').querySelector('.modal').addEventListener('click',e=>e.stopPropagation());$('close').onclick=()=>$('modalRoot').innerHTML='';$('back').onclick=e=>{if(e.target.id==='back')$('modalRoot').innerHTML='';};}
-$('backToHabits').onclick=()=>location.href='/';
-$('openThemes').onclick=()=>{const t=profile.theme||'default';modal('Choose a theme','Pick the look you want for Daymark.','<div class="themegrid" id="themeGrid">'+[['default','Default','Original warm green'],['light','Light','Clean and bright'],['dark','Dark','Easy on the eyes'],['custom','Custom','Choose your accent']].map(([v,n,d])=>'<button class="themechoice '+(t===v?'active':'')+'" data-theme="'+v+'"><strong>'+n+'</strong><div class="muted" style="font-size:12px">'+d+'</div><div class="swatch"><i style="--sw:#526c50"></i><i style="--sw:#e6c18a"></i><i style="--sw:#a8b9a2"></i></div></button>').join('')+'</div><div id="customArea" class="'+(t==='custom'?'':'hidden')+'"><label class="muted" style="font-size:12px">Accent colour</label><input type="color" id="accent" class="field" value="'+(profile.custom_accent||'#526c50')+'"></div>');document.querySelectorAll('#themeGrid .themechoice[data-theme]').forEach(b=>b.onclick=async()=>{const {error}=await db.from('profiles').update({theme:b.dataset.theme}).eq('user_id',user.id);if(error)alert(error.message);else{profile.theme=b.dataset.theme;applyTheme();$('modalRoot').innerHTML='';}});if($('accent'))$('accent').onchange=async()=>{const color=$('accent').value;const {error}=await db.from('profiles').update({custom_accent:color,theme:'custom'}).eq('user_id',user.id);if(error)alert(error.message);else{profile.custom_accent=color;profile.theme='custom';applyTheme();$('modalRoot').innerHTML='';}};};
-db.auth.getSession().then(async({data,error})=>{if(error)throw error;if(!data.session){location.replace('/');return;}user=data.session.user;const {data:p,error:pe}=await db.from('profiles').select('*').eq('user_id',user.id).maybeSingle();if(pe)throw pe;if(!p){location.replace('/');return;}profile=p;applyTheme();$('settingsAccount').textContent='Signed in as @'+profile.username;}).catch(e=>{console.error(e);alert('Could not load settings: '+e.message);});
-</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f5f0">
+  <title>Daymark · Settings</title>
+  <style>
+    :root {
+      --bg: #f5f5f0;
+      --paper: #fff;
+      --ink: #20251f;
+      --muted: #858b80;
+      --line: #e7e8e0;
+      --green: #526c50;
+      --soft: #e9efe5;
+      --shadow: 0 12px 38px #20251f0b;
+    }
+
+    [data-theme=dark] {
+      --bg: #151916;
+      --paper: #202722;
+      --ink: #eef2ec;
+      --muted: #a3ada2;
+      --line: #39443b;
+      --green: #a5c69a;
+      --soft: #2d3a30;
+      --shadow: 0 12px 38px #0004;
+    }
+
+    [data-theme=light] {
+      --bg: #fafafa;
+      --paper: #fff;
+      --ink: #242424;
+      --muted: #777;
+      --line: #e8e8e8;
+      --green: #426b52;
+      --soft: #eaf2ec;
+    }
+
+    [data-theme=custom] {
+      --green: var(--custom-accent, #526c50);
+      --soft: color-mix(in srgb, var(--green) 13%, var(--paper));
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -.8px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .mark {
+      background: var(--green);
+      color: white;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 9px;
+      padding: 11px 15px;
+      background: var(--green);
+      color: white;
+      font-weight: 650;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .btn.secondary {
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .btn.small {
+      padding: 8px 11px;
+      font-size: 13px;
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      letter-spacing: 1.8px;
+      color: var(--muted);
+      font-weight: 750;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .field {
+      width: 100%;
+      height: 42px;
+      padding: 4px 6px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--bg);
+      cursor: pointer;
+    }
+
+    .modalback {
+      position: fixed;
+      inset: 0;
+      background: #0007;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      z-index: 10;
+    }
+
+    .modal {
+      width: min(480px, 100%);
+      max-height: 85vh;
+      overflow: auto;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 24px 80px #0003;
+    }
+
+    .modal h2 {
+      margin: 0 0 5px;
+    }
+
+    .panelhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .iconbtn {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 7px 9px;
+      cursor: pointer;
+    }
+
+    .settingspage {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 28px 24px 70px;
+    }
+
+    .settingshead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 38px;
+    }
+
+    .settingscard {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .settingscard h2 {
+      font-size: 16px;
+      margin: 0 0 4px;
+    }
+
+    .settingscard p {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .settingspage h1 {
+      font-size: clamp(32px, 5vw, 44px);
+      letter-spacing: -2px;
+      margin: 8px 0 28px;
+    }
+
+    .settingspage .brand {
+      margin-bottom: 0;
+    }
+
+    .settingsmeta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 22px;
+    }
+
+    .themegrid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin: 12px 0;
+    }
+
+    .themechoice {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 13px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .themechoice.active {
+      border: 2px solid var(--green);
+      padding: 12px;
+    }
+
+    .swatch {
+      display: flex;
+      gap: 4px;
+      margin-top: 9px;
+    }
+
+    .swatch i {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--sw);
+    }
+
+    @media (max-width: 650px) {
+      .settingspage { padding: 20px 16px 50px; }
+      .settingshead { margin-bottom: 32px; }
+      .settingscard { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="settingspage">
+    <header class="settingshead">
+      <div class="brand"><span class="mark">✓</span> daymark</div>
+      <button class="btn secondary small" id="backToHabits">← Back to habits</button>
+    </header>
+
+    <div class="eyebrow">YOUR SPACE</div>
+    <h1>Settings</h1>
+
+    <section class="settingscard">
+      <div>
+        <h2>Appearance</h2>
+        <p>Personalize how Daymark looks. Your choice syncs to your account.</p>
+      </div>
+      <button class="btn" id="openThemes">Themes</button>
+    </section>
+
+    <div class="settingsmeta" id="settingsAccount"></div>
+  </div>
+
+  <div id="modalRoot"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://alhteovzvldubuahpgok.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_fRfxY7iNJnFz0R1Zo3qzCg__Px7JvEA';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+        storage: window.localStorage,
+        storageKey: 'daymark-auth-v1'
+      }
+    });
+
+    const $ = id => document.getElementById(id);
+    let user = null;
+    let profile = null;
+
+    function applyTheme() {
+      const t = profile?.theme || 'default';
+      document.documentElement.dataset.theme = t === 'default' ? '' : t;
+      document.documentElement.style.setProperty('--custom-accent', profile?.custom_accent || '#526c50');
+    }
+
+    function modal(title, sub, body) {
+      $('modalRoot').innerHTML = `
+        <div class="modalback" id="back">
+          <div class="modal">
+            <div class="panelhead">
+              <div>
+                <h2>${title}</h2>
+                <div class="muted" style="font-size:13px">${sub}</div>
+              </div>
+              <button class="iconbtn" id="close">×</button>
+            </div>
+            ${body}
+          </div>
+        </div>
+      `;
+      $('modalRoot').querySelector('.modal').addEventListener('click', e => e.stopPropagation());
+      $('close').onclick = () => $('modalRoot').innerHTML = '';
+      $('back').onclick = e => { if (e.target.id === 'back') $('modalRoot').innerHTML = ''; };
+    }
+
+    // Fixed relative path for both GitHub Pages and Vercel
+    $('backToHabits').onclick = () => location.href = './';
+
+    $('openThemes').onclick = () => {
+      const t = profile.theme || 'default';
+      const themes = [
+        ['default', 'Default', 'Original warm green'],
+        ['light', 'Light', 'Clean and bright'],
+        ['dark', 'Dark', 'Easy on the eyes'],
+        ['custom', 'Custom', 'Choose your accent']
+      ];
+
+      const gridHtml = themes.map(([v, n, d]) => `
+        <button class="themechoice ${t === v ? 'active' : ''}" data-theme="${v}">
+          <strong>${n}</strong>
+          <div class="muted" style="font-size:12px">${d}</div>
+          <div class="swatch">
+            <i style="--sw:#526c50"></i>
+            <i style="--sw:#e6c18a"></i>
+            <i style="--sw:#a8b9a2"></i>
+          </div>
+        </button>
+      `).join('');
+
+      modal(
+        'Choose a theme',
+        'Pick the look you want for Daymark.',
+        `
+          <div class="themegrid" id="themeGrid">${gridHtml}</div>
+          <div id="customArea" class="${t === 'custom' ? '' : 'hidden'}">
+            <label class="muted" style="font-size:12px;display:block;margin-bottom:6px">Accent colour</label>
+            <input type="color" id="accent" class="field" value="${profile.custom_accent || '#526c50'}">
+          </div>
+        `
+      );
+
+      document.querySelectorAll('#themeGrid .themechoice[data-theme]').forEach(b => {
+        b.onclick = async () => {
+          const selected = b.dataset.theme;
+          const { error } = await db.from('profiles').update({ theme: selected }).eq('user_id', user.id);
+          if (error) return alert(error.message);
+
+          profile.theme = selected;
+          applyTheme();
+
+          if (selected === 'custom') {
+            document.querySelectorAll('#themeGrid .themechoice').forEach(btn =>
+              btn.classList.toggle('active', btn.dataset.theme === 'custom')
+            );
+            $('customArea').classList.remove('hidden');
+          } else {
+            $('modalRoot').innerHTML = '';
+          }
+        };
+      });
+
+      if ($('accent')) {
+        $('accent').onchange = async () => {
+          const color = $('accent').value;
+          const { error } = await db
+            .from('profiles')
+            .update({ custom_accent: color, theme: 'custom' })
+            .eq('user_id', user.id);
+          if (error) alert(error.message);
+          else {
+            profile.custom_accent = color;
+            profile.theme = 'custom';
+            applyTheme();
+            $('modalRoot').innerHTML = '';
+          }
+        };
+      }
+    };
+
+    db.auth.getSession().then(async ({ data, error }) => {
+      if (error) throw error;
+      if (!data.session) {
+        location.replace('./');
+        return;
+      }
+
+      user = data.session.user;
+      const { data: p, error: pe } = await db.from('profiles').select('*').eq('user_id', user.id).maybeSingle();
+      if (pe) throw pe;
+      if (!p) {
+        location.replace('./');
+        return;
+      }
+
+      profile = p;
+      applyTheme();
+      $('settingsAccount').textContent = 'Signed in as @' + profile.username;
+    }).catch(e => {
+      console.error(e);
+      alert('Could not load settings: ' + e.message);
+    });
+  </script>
+</body>
+</html>
