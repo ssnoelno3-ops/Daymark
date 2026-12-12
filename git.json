@@ -2,7 +2,11 @@
   "rewrites": [
     {
       "source": "/settings",
-      "destination": "/"
+      "destination": "/settings.html"
+    },
+    {
+      "source": "/settings/",
+      "destination": "/settings.html"
     }
   ]
 }
